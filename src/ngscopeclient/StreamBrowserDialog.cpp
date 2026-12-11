@@ -1593,7 +1593,8 @@ void StreamBrowserDialog::renderChannelNode(
 	}
 	else if(awg && awgchan)
 	{
-		renderProps = m_session->GetFunctionGeneratorState(awg)->m_channelActive[channelIndex];
+		//always render properties of awg
+		renderProps = true;
 	}
 	else if(dmm && dmmchan)
 	{
