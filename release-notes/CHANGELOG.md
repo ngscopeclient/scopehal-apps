@@ -7,6 +7,7 @@ This is a running list of significant bug fixes and new features since the last 
 * Drivers: Initial R&S RTP support
 * Drivers: Improved stability of Keysight Infiniium driver
 * Filters: Initial version of 1000base-X raw driver (decodes 1000base-X PCS without Ethernet framing for strange proprietary devices)
+* Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase
 * GUI: grid auto scaling now handles very small values (e.g. nA) better
 
 ## Breaking changes since v0.3
