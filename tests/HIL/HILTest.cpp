@@ -57,7 +57,9 @@ HILTest::HILTest()
 	}
 
 	//Try to connect to the scope
-	m_scope = make_unique<ThunderScopeOscilloscope>(new SCPITwinLanTransport(g_scopePath));
+	auto transport = new SCPITwinLanTransport(g_scopePath);
+	REQUIRE(transport->IsConnected());
+	m_scope = make_unique<ThunderScopeOscilloscope>(transport);
 	LogNotice("Connected to scope make=%s model=%s serial=%s\n",
 		m_scope->GetVendor().c_str(), m_scope->GetName().c_str(), m_scope->GetSerial().c_str());
 }
