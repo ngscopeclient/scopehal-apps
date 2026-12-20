@@ -31,6 +31,7 @@ None yet
 * Filters: sin(x)/x upsampling filter phase shifted the input by the width of the sinc kernel
 * GUI: fixed bug where function generator channels didn't draw as collapsible tree nodes
 * GUI: error/warning message display in filter graph would be truncated without scrolling or wrapping if it was too long
+* GUI: channel properties dialog allowed setting a channel's attenuation to zero which gave nonsensical results (https://github.com/ngscopeclient/scopehal-apps/issues/1039)
 
 ## Other changes since v0.3
 

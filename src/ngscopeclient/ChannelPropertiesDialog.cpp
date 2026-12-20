@@ -403,6 +403,13 @@ bool ChannelPropertiesDialog::DoRender()
 					ImGui::BeginDisabled();
 				if(UnitInputWithImplicitApply("Attenuation", m_attenuation, m_committedAttenuation, counts))
 				{
+					//Prevent divide by zero
+					if(fabs(m_committedAttenuation) < 1e-3)
+					{
+						m_committedAttenuation = 1e-3;
+						m_attenuation = counts.PrettyPrint(m_committedAttenuation);
+					}
+
 					scope->SetChannelAttenuation(index, m_committedAttenuation);
 
 					//Update offset and range when attenuation is changed
