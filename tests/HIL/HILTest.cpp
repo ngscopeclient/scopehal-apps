@@ -40,6 +40,8 @@ HILTest::HILTest()
 	{
 		LogIndenter li;
 		m_siggen = make_unique<SCPISocketTransport>(g_siggenPath);
+		REQUIRE(m_siggen->IsConnected());
+
 		auto siginfo = m_siggen->SendCommandQueuedWithReply("*IDN?");
 		LogNotice("siginfo = %s\n", siginfo.c_str());
 	}
@@ -48,6 +50,8 @@ HILTest::HILTest()
 	{
 		LogIndenter li;
 		m_mux = make_unique<SCPISocketTransport>(g_relayPath);
+		REQUIRE(m_mux->IsConnected());
+
 		auto muxinfo = m_mux->SendCommandQueuedWithReply("*IDN?");
 		LogNotice("muxinfo = %s\n", muxinfo.c_str());
 	}
