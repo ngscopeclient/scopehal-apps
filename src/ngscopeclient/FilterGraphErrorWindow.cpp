@@ -43,7 +43,7 @@ using namespace std;
 // Construction / destruction
 
 FilterGraphErrorWindow::FilterGraphErrorWindow(Session* session)
-	: Dialog("Errors", "FilterGraphErrors", ImVec2(300, 400), session)
+	: Dialog("Messages", "FilterGraphErrors", ImVec2(300, 400), session)
 	, m_firstRun(true)
 {
 }
@@ -103,7 +103,7 @@ bool FilterGraphErrorWindow::DoRender()
 
 		ImGui::TableSetupColumn("Severity", ImGuiTableColumnFlags_WidthFixed, 6*width);
 		ImGui::TableSetupColumn("Channel", ImGuiTableColumnFlags_WidthFixed, 12*width);
-		ImGui::TableSetupColumn("Error", ImGuiTableColumnFlags_WidthStretch, 0);
+		ImGui::TableSetupColumn("Message", ImGuiTableColumnFlags_WidthStretch, 0);
 		ImGui::TableHeadersRow();
 
 		for(auto f : m_nodesWithMessages)
@@ -120,7 +120,7 @@ bool FilterGraphErrorWindow::DoRender()
 				ImGui::TableSetColumnIndex(1);
 				ImGui::TextUnformatted(f->GetDisplayName().c_str());
 				ImGui::TableSetColumnIndex(2);
-				ImGui::TextUnformatted(m.GetMessage().c_str());
+				ImGui::TextWrapped("%s", m.GetMessage().c_str());
 			}
 		}
 
