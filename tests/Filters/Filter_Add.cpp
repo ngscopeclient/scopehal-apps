@@ -45,7 +45,6 @@
 
 using namespace std;
 
-void VerifyAdditionResult(UniformAnalogWaveform* pa, UniformAnalogWaveform* pb, UniformAnalogWaveform* padd);
 void AddCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalogWaveform* pb);
 
 TEST_CASE("Filter_Add")
@@ -64,7 +63,9 @@ TEST_CASE("Filter_Add")
 	UniformAnalogWaveform ua;
 	UniformAnalogWaveform ub;
 	UniformAnalogWaveform ubase;
+	UniformAnalogWaveform golden;
 	ubase.Resize(depth);
+	golden.Resize(depth);
 
 	//Set up filter configuration
 	g_scope->GetOscilloscopeChannel(0)->SetData(&ua, 0);
@@ -93,18 +94,16 @@ TEST_CASE("Filter_Add")
 
 			//Baseline on the CPU
 			double start = GetTime();
-			AddCpu(&ubase, &ua, &ub);
+			AddCpu(&golden, &ua, &ub);
 			double tbase = GetTime() - start;
 			LogVerbose("CPU: %.2f ms\n", tbase * 1000);
-
-			VerifyAdditionResult(&ua, &ub, &ubase);
 
 			start = GetTime();
 			exec.RunBlocking(nodes);
 			double dt = GetTime() - start;
 			LogVerbose("GPU: %.2f ms, %.2fx speedup\n", dt * 1000, tbase / dt);
 
-			VerifyAdditionResult(&ua, &ub, dynamic_cast<UniformAnalogWaveform*>(filter->GetData(0)));
+			VerifyMatchingResult(golden.m_samples, dynamic_cast<UniformAnalogWaveform*>(filter->GetData(0))->m_samples, 1e-6);
 		}
 	}
 
@@ -134,22 +133,4 @@ void AddCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalo
 		out[i] = pa->m_samples[i] + pb->m_samples[i];
 
 	pout->MarkModifiedFromCpu();
-}
-
-void VerifyAdditionResult(UniformAnalogWaveform* pa, UniformAnalogWaveform* pb, UniformAnalogWaveform* padd)
-{
-	REQUIRE(padd != nullptr);
-	REQUIRE(padd->size() == min(pa->size(), pb->size()) );
-
-	pa->PrepareForCpuAccess();
-	pb->PrepareForCpuAccess();
-	padd->PrepareForCpuAccess();
-
-	size_t len = padd->size();
-
-	for(size_t i=0; i<len; i++)
-	{
-		float expected = pa->m_samples[i] + pb->m_samples[i];
-		REQUIRE(fabs(padd->m_samples[i] - expected) < 1e-6);
-	}
 }
