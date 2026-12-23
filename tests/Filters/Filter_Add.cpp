@@ -50,21 +50,19 @@ void AddCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalo
 
 TEST_CASE("Filter_Add")
 {
+	// Prefer local shaders
+	g_searchPaths.insert(
+		g_searchPaths.begin(),
+		GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
+
 	auto filter = dynamic_cast<AddFilter*>(Filter::CreateFilter("Add", "#ffffff"));
 	REQUIRE(filter != nullptr);
 	filter->AddRef();
 
-	//Create a queue and command buffer
-	shared_ptr<QueueHandle> queue(g_vkQueueManager->GetQueueFromPool(
-		QueueManager::QUEUE_POOL_FILTER,
-		"Filter_Add.queue"));
-	vk::CommandPoolCreateInfo poolInfo(
-		vk::CommandPoolCreateFlagBits::eTransient | vk::CommandPoolCreateFlagBits::eResetCommandBuffer,
-		queue->GetQueue()->m_family );
-	vk::raii::CommandPool pool(*g_vkComputeDevice, poolInfo);
-
-	vk::CommandBufferAllocateInfo bufinfo(*pool, vk::CommandBufferLevel::ePrimary, 1);
-	vk::raii::CommandBuffer cmdbuf(std::move(vk::raii::CommandBuffers(*g_vkComputeDevice, bufinfo).front()));
+	//Set up executor for the graph
+	FilterGraphExecutor exec;
+	set<FlowGraphNode*> nodes;
+	nodes.emplace(filter);
 
 	//Create two empty input waveforms
 	const size_t depth = 100000;
@@ -96,7 +94,7 @@ TEST_CASE("Filter_Add")
 			ub.PrepareForGpuAccess();
 
 			//Run the filter once without looking at results, to make sure caches are hot and buffers are allocated etc
-			filter->Refresh(cmdbuf, queue);
+			exec.RunBlocking(nodes);
 
 			//Baseline on the CPU
 			double start = GetTime();
@@ -107,7 +105,7 @@ TEST_CASE("Filter_Add")
 			VerifyAdditionResult(&ua, &ub, &ubase);
 
 			start = GetTime();
-			filter->Refresh(cmdbuf, queue);
+			exec.RunBlocking(nodes);
 			double dt = GetTime() - start;
 			LogVerbose("GPU: %.2f ms, %.2fx speedup\n", dt * 1000, tbase / dt);
 
