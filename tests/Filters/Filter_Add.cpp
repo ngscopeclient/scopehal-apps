@@ -50,11 +50,6 @@ void AddCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalo
 
 TEST_CASE("Filter_Add")
 {
-	// Prefer local shaders
-	g_searchPaths.insert(
-		g_searchPaths.begin(),
-		GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
-
 	auto filter = dynamic_cast<AddFilter*>(Filter::CreateFilter("Add", "#ffffff"));
 	REQUIRE(filter != nullptr);
 	filter->AddRef();

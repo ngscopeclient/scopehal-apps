@@ -64,8 +64,10 @@ public:
 		InitializePlugins();
 		ScopeProtocolStaticInit();
 
-		//Add search path
-		g_searchPaths.push_back(GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
+		// Prefer local search path
+		g_searchPaths.insert(
+			g_searchPaths.begin(),
+			GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
 
 		//Initialize the RNG
 		g_rng.seed(0);
