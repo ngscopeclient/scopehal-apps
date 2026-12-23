@@ -5,6 +5,7 @@ add_executable(Filters
 	Filter_ACRMS.cpp
 	Filter_EyePattern.cpp
 	Filter_FIR.cpp
+	Filter_Multiply.cpp
 	Filter_Subtract.cpp
 	Filter_Upsample.cpp
 
