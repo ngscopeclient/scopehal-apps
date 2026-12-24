@@ -175,9 +175,6 @@ TEST_CASE("Filter_Multiply_Sca_Vec")
 			double dt = GetTime() - start;
 			LogVerbose("GPU: %.2f ms, %.2fx speedup\n", dt * 1000, tbase / dt);
 
-			for(size_t j=0; j<vec.m_samples.size() && j<2; j++) {
-				cout << vec.m_samples[j] << " * " << constant->GetScalarValue(0) << " = " << golden.m_samples[j] << " actually: " << dynamic_cast<UniformAnalogWaveform*>(filter->GetData(0))->m_samples[j] << "\n";
-			}
 			VerifyMatchingResult(golden.m_samples, dynamic_cast<UniformAnalogWaveform*>(filter->GetData(0))->m_samples, 1e-6);
 		}
 	}
