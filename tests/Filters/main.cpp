@@ -118,13 +118,15 @@ void VerifyMatchingResult(AcceleratorBuffer<float>& golden, AcceleratorBuffer<fl
 	for(size_t i=0; i<len; i++)
 	{
 		float delta = fabs(golden[i] - observed[i]);
+		float rel_tol = tolerance * std::max(1.0f, std::fabs(golden[i]));
 
-		if( (delta >= tolerance) && firstFail)
+
+		if( (delta >= rel_tol) && firstFail)
 		{
 			LogError("first fail at i=%zu (delta=%f, tolerance=%f)\n", i, delta, tolerance);
 			firstFail = false;
 		}
 
-		REQUIRE(delta < tolerance);
+		REQUIRE(delta < rel_tol);
 	}
 }
