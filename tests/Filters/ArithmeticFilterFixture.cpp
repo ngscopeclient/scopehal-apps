@@ -27,12 +27,17 @@ void ArithmeticFilterFixture::ConfigInput(size_t idx, InputType type, Unit unit)
 		this->constants[idx] = constant;
 		// Set constant as input
 		this->filter->SetInput(idx, constant);
-	} else {
+	}
+	else
+	{
 		auto ch = g_scope->GetOscilloscopeChannel(idx);
 		ch->SetYAxisUnits(unit, 0);
-		if(type == InputType::UniformVec) {
+		if(type == InputType::UniformVec)
+		{
 			ch->SetData(&this->uniform[idx], 0);
-		} else {
+		}
+		else
+		{
 			ch->SetData(&this->sparse[idx], 0);
 		}
 		this->filter->SetInput(idx, ch);
@@ -45,10 +50,12 @@ ArithmeticFilterFixture::~ArithmeticFilterFixture()
 	if(this->filter)
 		this->filter->Release();
 
-	for(size_t i=0; i<2; i++) {
+	for(size_t i = 0; i < 2; i++)
+	{
 		// Detach scope channels
 		auto channel = g_scope->GetOscilloscopeChannel(i);
-		if(channel) {
+		if(channel)
+		{
 			// Reset channel
 			channel->SetYAxisUnits(Unit::UNIT_VOLTS, 0);
 			// Remove waveform
@@ -63,7 +70,8 @@ ArithmeticFilterFixture::~ArithmeticFilterFixture()
 
 void ArithmeticFilterFixture::PrepareGpuAccess()
 {
-	for(size_t j=0; j<2; j++) {
+	for(size_t j = 0; j < 2; j++)
+	{
 		if(this->inputs[j] == InputType::UniformVec)
 			this->uniform[j].PrepareForGpuAccess();
 		if(this->inputs[j] == InputType::SparseVec)
@@ -73,7 +81,8 @@ void ArithmeticFilterFixture::PrepareGpuAccess()
 void ArithmeticFilterFixture::PrepareCpuAccess()
 {
 	golden.PrepareForCpuAccess();
-	for(size_t j=0; j<2; j++) {
+	for(size_t j = 0; j < 2; j++)
+	{
 		if(this->inputs[j] == InputType::UniformVec)
 			this->uniform[j].PrepareForCpuAccess();
 		if(this->inputs[j] == InputType::SparseVec)
@@ -82,7 +91,8 @@ void ArithmeticFilterFixture::PrepareCpuAccess()
 }
 float ArithmeticFilterFixture::GetSample(size_t input, size_t idx)
 {
-	switch(this->inputs[input]) {
+	switch(this->inputs[input])
+	{
 		case Scalar:
 			return this->constants[input]->GetScalarValue(0);
 		case UniformVec:
@@ -99,7 +109,8 @@ string ArithmeticFilterFixture::GetName()
 }
 string ArithmeticFilterFixture::InputName(size_t i)
 {
-	switch(this->inputs[i]) {
+	switch(this->inputs[i])
+	{
 		case(Scalar):
 			return "Scalar";
 		case(UniformVec):
