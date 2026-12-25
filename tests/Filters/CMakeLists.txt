@@ -1,11 +1,10 @@
 add_executable(Filters
 	main.cpp
-
-	Filter_Add.cpp
+	ArithmeticFilterFixture.cpp
 	Filter_ACRMS.cpp
+	Filter_Arithmetic.cpp
 	Filter_EyePattern.cpp
 	Filter_FIR.cpp
-	Filter_Subtract.cpp
 	Filter_Upsample.cpp
 
 	FrequencyMeasurement.cpp
