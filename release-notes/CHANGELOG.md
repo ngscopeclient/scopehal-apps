@@ -7,7 +7,8 @@ This is a running list of significant bug fixes and new features since the last 
 * Drivers: Initial R&S RTP support
 * Drivers: Improved stability of Keysight Infiniium driver
 * Filters: Initial version of 1000base-X raw driver (decodes 1000base-X PCS without Ethernet framing for strange proprietary devices)
-* Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase
+* Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase (https://github.com/ngscopeclient/scopehal/issues/1090, https://github.com/ngscopeclient/scopehal-apps/issues/1042)
+* Filters: vector magnitude and phase filters allow scalar as well as vector values (https://github.com/ngscopeclient/scopehal/pull/1131)
 * GUI: grid auto scaling now handles very small values (e.g. nA) better
 
 ## Breaking changes since v0.3
@@ -27,6 +28,7 @@ None yet
 * Drivers: ThunderScope now checks sequence numbers after single-shot trigger to prevent stale data being left in buffer
 * Drivers: Fixed several issues related to triggering and memory depth control in Keysight Infiniium driver
 * Drivers: Fixed several initialization bugs in R&S RTP driver
+* Filters: Deskew filter always outputted a volts-vs-fs waveform even if the input had different units (https://github.com/ngscopeclient/scopehal/pull/1132)
 * Filters: PRBS decode gave occasional incorrect outputs with very short inputs
 * Filters: sin(x)/x upsampling filter phase shifted the input by the width of the sinc kernel
 * GUI: fixed bug where function generator channels didn't draw as collapsible tree nodes
