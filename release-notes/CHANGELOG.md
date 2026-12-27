@@ -6,9 +6,11 @@ This is a running list of significant bug fixes and new features since the last 
 
 * Drivers: Initial R&S RTP support
 * Drivers: Improved stability of Keysight Infiniium driver
+* Drivers: Initial LibreVNA driver, only supports use as a signal generator not VNA mode yet (https://github.com/ngscopeclient/scopehal/pull/1133)
 * Filters: Initial version of 1000base-X raw driver (decodes 1000base-X PCS without Ethernet framing for strange proprietary devices)
 * Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase (https://github.com/ngscopeclient/scopehal/issues/1090, https://github.com/ngscopeclient/scopehal-apps/issues/1042)
 * Filters: vector magnitude and phase filters allow scalar as well as vector values (https://github.com/ngscopeclient/scopehal/pull/1131)
+* Fitlers: Scalar stairstep filter has options to stop on completion, and do either log or linear steps (https://github.com/ngscopeclient/scopehal/pull/1134)
 * GUI: grid auto scaling now handles very small values (e.g. nA) better
 
 ## Breaking changes since v0.3
@@ -40,6 +42,7 @@ None yet
 * CI: Added several new hardware-in-loop tests for ThunderScope + FPGA board running filters on real waveforms
 * CI: aarch64 Debian runner now uses virtio-venus rather than llvmpipe
 * CI: Use local git mirror rather than hammering github every build
+* Core: Now build with C++ 20 on all platforms. It's almost 2027, even the oldest platforms we support should have a C++ 20 compiler by now
 
 ## Known issues
 

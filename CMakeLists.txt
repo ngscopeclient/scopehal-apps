@@ -102,22 +102,14 @@ set(ANALYZE CACHE BOOL "Run static analysis on the code, requires cppcheck and c
 set(DISABLE_PCH CACHE BOOL "Disable precompiled headers as this may break certain configurations")
 set(BUILD_TESTING CACHE BOOL "Build unit tests")
 
-# Build with C++ 17 on Linux for maximum compatibility with older system
-# but for Windows, enable C++ 20 to bypass a deprecation warning
-# (workaround for https://github.com/KhronosGroup/Vulkan-Hpp/issues/2034)
-# even though we do not yet use any C++ 20 features in our codebase
-if(WIN32)
-	set(CMAKE_CXX_STANDARD 20)
-
-	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-		add_compile_options(-Wno-error=c2y-extensions)
-	endif()
-else()
-	set(CMAKE_CXX_STANDARD 17)
+# Build with C++ 20 on all platforms
+set(CMAKE_CXX_STANDARD 20)
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+	add_compile_options(-Wno-error=c2y-extensions)
 endif()
 
-set(CMAKE_CXX_STANDARD_REQUIRED ON) # error if compiler doesn't support c++17
-set(CMAKE_CXX_EXTENSIONS OFF) # use c++17 instead of gnu++17
+set(CMAKE_CXX_STANDARD_REQUIRED ON) # error if compiler doesn't support c++20
+set(CMAKE_CXX_EXTENSIONS OFF) # use c++20 instead of gnu++20
 
 # PCH needs to be disabled before targets are created/added/PCH is added to them
 if(DISABLE_PCH)
@@ -135,6 +127,9 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"
 	# 2026-05-03 arch has picked up the same gcc issue
 	add_compile_options(-Wno-error=uninitialized)
 	add_compile_options(-Wno-error=maybe-uninitialized)
+
+	# 2026-12-26: when building in C++ 20 mode, std::string gives errors about array bounds inside std::string
+	add_compile_options(-Wno-error=array-bounds)
 endif()
 
 # Compiler warnings specific to GCC or Clang
