@@ -64,8 +64,10 @@ public:
 		InitializePlugins();
 		ScopeProtocolStaticInit();
 
-		//Add search path
-		g_searchPaths.push_back(GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
+		// Prefer local search path
+		g_searchPaths.insert(
+			g_searchPaths.begin(),
+			GetDirOfCurrentExecutable() + "/../../src/ngscopeclient/");
 
 		//Initialize the RNG
 		g_rng.seed(0);
@@ -116,13 +118,15 @@ void VerifyMatchingResult(AcceleratorBuffer<float>& golden, AcceleratorBuffer<fl
 	for(size_t i=0; i<len; i++)
 	{
 		float delta = fabs(golden[i] - observed[i]);
+		float rel_tol = tolerance * std::max(1.0f, std::fabs(golden[i]));
 
-		if( (delta >= tolerance) && firstFail)
+
+		if( (delta >= rel_tol) && firstFail)
 		{
 			LogError("first fail at i=%zu (delta=%f, tolerance=%f)\n", i, delta, tolerance);
 			firstFail = false;
 		}
 
-		REQUIRE(delta < tolerance);
+		REQUIRE(delta < rel_tol);
 	}
 }

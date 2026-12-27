@@ -29,127 +29,40 @@
 
 /**
 	@file
-	@author Andrew D. Zonenberg
-	@brief Unit test for Subtract filter
+	@author Daniel Bauer
+	@brief Unit test for Add filter
  */
-#ifdef _CATCH2_V3
-#include <catch2/catch_all.hpp>
-#else
-#include <catch2/catch.hpp>
-#endif
 
-#include "../../lib/scopehal/scopehal.h"
-#include "../../lib/scopehal/TestWaveformSource.h"
-#include "../../lib/scopeprotocols/scopeprotocols.h"
-#include "Filters.h"
+#include "ArithmeticFilterFixture.h"
 
-using namespace std;
-
-void VerifySubtractionResult(UniformAnalogWaveform* pa, UniformAnalogWaveform* pb, UniformAnalogWaveform* psub);
-void SubtractCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalogWaveform* pb);
-
-TEST_CASE("Filter_Subtract")
+TEST_CASE_METHOD(ArithmeticFilterFixture, "Filter_Add")
 {
-	auto filter = dynamic_cast<SubtractFilter*>(Filter::CreateFilter("Subtract", "#ffffff"));
-	REQUIRE(filter != nullptr);
-	filter->AddRef();
-
-	//Set up executor for the graph
-	FilterGraphExecutor exec;
-	set<FlowGraphNode*> nodes;
-	nodes.emplace(filter);
-
-	//Create two empty input waveforms
-	const size_t depth = 100000;
-	UniformAnalogWaveform ua;
-	UniformAnalogWaveform ub;
-	UniformAnalogWaveform ubase;
-	ubase.Resize(depth);
-
-	//Set up filter configuration
-	g_scope->GetOscilloscopeChannel(0)->SetData(&ua, 0);
-	g_scope->GetOscilloscopeChannel(1)->SetData(&ub, 0);
-	filter->SetInput("IN+", g_scope->GetOscilloscopeChannel(0));
-	filter->SetInput("IN-", g_scope->GetOscilloscopeChannel(1));
-
-	const size_t niter = 5;
-	for(size_t i=0; i<niter; i++)
-	{
-		SECTION(string("Iteration ") + to_string(i))
-		{
-			LogVerbose("Iteration %zu\n", i);
-			LogIndenter li;
-
-			//Create two random input waveforms
-			FillRandomWaveform(&ua, g_rng, depth);
-			FillRandomWaveform(&ub, g_rng, depth);
-
-			//Set up the filter (don't count this towards execution time)
-			ua.PrepareForGpuAccess();
-			ub.PrepareForGpuAccess();
-
-			//Run the filter once without looking at results, to make sure caches are hot and buffers are allocated etc
-			exec.RunBlocking(nodes);
-
-			//Baseline on the CPU
-			double start = GetTime();
-			SubtractCpu(&ubase, &ua, &ub);
-			double tbase = GetTime() - start;
-			LogVerbose("CPU: %.2f ms\n", tbase * 1000);
-
-			VerifySubtractionResult(&ua, &ub, &ubase);
-
-			start = GetTime();
-			exec.RunBlocking(nodes);
-			double dt = GetTime() - start;
-			LogVerbose("GPU: %.2f ms, %.2fx speedup\n", dt * 1000, tbase / dt);
-
-			VerifySubtractionResult(&ua, &ub, dynamic_cast<UniformAnalogWaveform*>(filter->GetData(0)));
-		}
-	}
-
-	g_scope->GetOscilloscopeChannel(0)->Detach(0);
-	g_scope->GetOscilloscopeChannel(1)->Detach(0);
-
-	filter->Release();
+	auto a = GENERATE(Scalar, UniformVec, SparseVec);
+	auto b = GENERATE(Scalar, UniformVec, SparseVec);
+	Setup("Add", a, b);
+	Run(plus<float>{});
 }
 
-void SubtractCpu(UniformAnalogWaveform* pout, UniformAnalogWaveform* pa, UniformAnalogWaveform* pb)
+TEST_CASE_METHOD(ArithmeticFilterFixture, "Filter_Subtract")
 {
-	REQUIRE(pout != nullptr);
-	REQUIRE(pa != nullptr);
-	REQUIRE(pb != nullptr);
-	REQUIRE(pout->size() == pa->size());
-	REQUIRE(pa->size() == pb->size());
-
-	pout->PrepareForCpuAccess();
-	pa->PrepareForCpuAccess();
-	pb->PrepareForCpuAccess();
-
-	float* out = pout->m_samples.GetCpuPointer();
-
-	size_t len = pa->size();
-
-	for(size_t i=0; i<len; i++)
-		out[i] = pa->m_samples[i] - pb->m_samples[i];
-
-	pout->MarkModifiedFromCpu();
+	auto a = GENERATE(Scalar, UniformVec, SparseVec);
+	auto b = GENERATE(Scalar, UniformVec, SparseVec);
+	Setup("Subtract", a, b);
+	Run(minus<float>{});
 }
 
-void VerifySubtractionResult(UniformAnalogWaveform* pa, UniformAnalogWaveform* pb, UniformAnalogWaveform* psub)
+TEST_CASE_METHOD(ArithmeticFilterFixture, "Filter_Multiply")
 {
-	REQUIRE(psub != nullptr);
-	REQUIRE(psub->size() == min(pa->size(), pb->size()) );
+	auto a = GENERATE(Scalar, UniformVec, SparseVec);
+	auto b = GENERATE(Scalar, UniformVec, SparseVec);
+	Setup("Multiply", a, b);
+	Run(multiplies<float>{});
+}
 
-	pa->PrepareForCpuAccess();
-	pb->PrepareForCpuAccess();
-	psub->PrepareForCpuAccess();
-
-	size_t len = psub->size();
-
-	for(size_t i=0; i<len; i++)
-	{
-		float expected = pa->m_samples[i] - pb->m_samples[i];
-		REQUIRE(fabs(psub->m_samples[i] - expected) < 1e-6);
-	}
+TEST_CASE_METHOD(ArithmeticFilterFixture, "Filter_Divide")
+{
+	auto a = GENERATE(Scalar, UniformVec, SparseVec);
+	auto b = GENERATE(Scalar, UniformVec, SparseVec);
+	Setup("Divide", a, b);
+	Run(divides<float>{});
 }
