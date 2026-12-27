@@ -130,6 +130,7 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" OR CMAKE_CXX_COMPILER_ID MATCHES "Clang"
 
 	# 2026-12-26: when building in C++ 20 mode, std::string gives errors about array bounds inside std::string
 	add_compile_options(-Wno-error=array-bounds)
+	add_compile_options(-Wno-error=stringop-overflow)
 endif()
 
 # Compiler warnings specific to GCC or Clang
