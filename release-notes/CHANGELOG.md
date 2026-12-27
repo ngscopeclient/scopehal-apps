@@ -7,6 +7,7 @@ This is a running list of significant bug fixes and new features since the last 
 * Drivers: Initial R&S RTP support
 * Drivers: Improved stability of Keysight Infiniium driver
 * Drivers: Initial LibreVNA driver, only supports use as a signal generator not VNA mode yet (https://github.com/ngscopeclient/scopehal/pull/1133)
+* Filters: Initial version of DAC8552 SPI decoder (https://github.com/ngscopeclient/scopehal/pull/1106, https://github.com/ngscopeclient/scopehal-docs/pull/124)
 * Filters: Initial version of 1000base-X raw driver (decodes 1000base-X PCS without Ethernet framing for strange proprietary devices)
 * Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase (https://github.com/ngscopeclient/scopehal/issues/1090, https://github.com/ngscopeclient/scopehal-apps/issues/1042)
 * Filters: vector magnitude and phase filters allow scalar as well as vector values (https://github.com/ngscopeclient/scopehal/pull/1131)
@@ -27,6 +28,7 @@ None yet
 * Core: Fixed bug where very small current values would pretty-print as mA when inappropriate (e.g. 0.001 mA instead of 1 uA)
 * Core: ensure scratch buffers are freed before shutting down Vulkan (fixes potential crash during exit)
 * Core: FlowGraphNode::DetachInputs would crash if some inputs were null and others were not
+* Drivers: Fixed crash in DSLabs driver (https://github.com/ngscopeclient/scopehal/pull/1130)
 * Drivers: PicoScope driver did not cache sample rate and memory depths
 * Drivers: ThunderScope now checks sequence numbers after single-shot trigger to prevent stale data being left in buffer
 * Drivers: Fixed several issues related to triggering and memory depth control in Keysight Infiniium driver
