@@ -10,7 +10,8 @@ This is a running list of significant bug fixes and new features since the last 
 * Filters: Initial version of 1000base-X raw driver (decodes 1000base-X PCS without Ethernet framing for strange proprietary devices)
 * Filters: basic math filters (add, subtract, multiply, divide) now warn if doing vector-vector operations with different timebase (https://github.com/ngscopeclient/scopehal/issues/1090, https://github.com/ngscopeclient/scopehal-apps/issues/1042)
 * Filters: vector magnitude and phase filters allow scalar as well as vector values (https://github.com/ngscopeclient/scopehal/pull/1131)
-* Fitlers: Scalar stairstep filter has options to stop on completion, and do either log or linear steps (https://github.com/ngscopeclient/scopehal/pull/1134)
+* Filters: Scalar stairstep filter has options to stop on completion, and do either log or linear steps (https://github.com/ngscopeclient/scopehal/pull/1134)
+* Filters: SPI now supports less-common CPHA/CPOL modes (https://github.com/ngscopeclient/scopehal/issues/172, https://github.com/ngscopeclient/scopehal/pull/1128)
 * GUI: grid auto scaling now handles very small values (e.g. nA) better
 
 ## Breaking changes since v0.3
