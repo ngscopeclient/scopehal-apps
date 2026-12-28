@@ -54,7 +54,6 @@ FilterGraphErrorWindow::~FilterGraphErrorWindow()
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Rendering
-
 bool FilterGraphErrorWindow::Render()
 {
 	//Refresh list of errors
@@ -66,8 +65,20 @@ bool FilterGraphErrorWindow::Render()
 			m_nodesWithMessages.emplace(node);
 	}
 
+	// Refresh list of instruments with messages
+	if(m_session)
+	{
+		auto instruments = m_session->GetInstruments();
+		m_instrumentsWithMessages.clear();
+		for(std::shared_ptr<Instrument> instr : instruments)
+		{
+			if(instr->HasMessages())
+				m_instrumentsWithMessages.emplace(instr);
+		}
+	}
+
 	//Show error window on first run, or if we have errors
-	if(!m_nodesWithMessages.empty())
+	if(!m_nodesWithMessages.empty() || !m_instrumentsWithMessages.empty())
 		m_open = true;
 	else if(m_firstRun)
 	{
@@ -121,6 +132,23 @@ bool FilterGraphErrorWindow::DoRender()
 				ImGui::TextUnformatted(f->GetDisplayName().c_str());
 				ImGui::TableSetColumnIndex(2);
 				ImGui::TextWrapped("%s", m.GetMessage().c_str());
+			}
+		}
+		for(auto i : m_instrumentsWithMessages)
+		{
+			for(auto& m : i->GetMessages())
+			{
+				// TODO: Combine this with logging library and merge the enum-Str mapping
+				const char* severity_str[] = {
+					"NOTHING", "FATAL", "ERROR", "WARNING", "NOTICE", "VERBOSE", "DEBUG", "TRACE"
+				};
+				ImGui::TableNextRow(ImGuiTableRowFlags_None);
+				ImGui::TableSetColumnIndex(0);
+				ImGui::TextUnformatted(severity_str[static_cast<int>(m.GetSeverity())]);
+				ImGui::TableSetColumnIndex(1);
+				ImGui::TextUnformatted(i->m_nickname.c_str());
+				ImGui::TableSetColumnIndex(2);
+				ImGui::TextWrapped("(%s) %s", string(to_string(m.GetType())).c_str(), m.GetMessage().c_str());
 			}
 		}
 

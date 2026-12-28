@@ -48,6 +48,7 @@ public:
 
 protected:
 	std::set<InstrumentChannel*> m_nodesWithMessages;
+	std::set<std::shared_ptr<Instrument>> m_instrumentsWithMessages;
 	bool m_firstRun;
 };
 
